@@ -1,6 +1,6 @@
 # ValeFreeDrive — by Muzamil Ahmad Mir
 
-[Play ValeFreeDrive](https://valefreedrive-ruby.vercel.app/) · [About Muzamil Ahmad Mir](https://valefreedrive-ruby.vercel.app/about.html) · [GitHub source](https://github.com/muzamilmeerdev/valefreedrive)
+[Play ValeFreeDrive](https://valefreedrive-abc.vercel.app/) · [About Muzamil Ahmad Mir](https://valefreedrive-abc.vercel.app/about.html) · [GitHub source](https://github.com/muzamilmeerdev/valefreedrive)
 
 ValeFreeDrive is a free, browser-based 3D supercar driving game created by **Muzamil Ahmad Mir**. Pick a car, head onto a winding coastal highway, and drive at your own pace.
 
@@ -46,6 +46,6 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ## Project links
 
-- Live game: https://valefreedrive-ruby.vercel.app/
-- Creator profile: https://valefreedrive-ruby.vercel.app/about.html
+- Live game: https://valefreedrive-abc.vercel.app/
+- Creator profile: https://valefreedrive-abc.vercel.app/about.html
 - GitHub repository: https://github.com/muzamilmeerdev/valefreedrive
