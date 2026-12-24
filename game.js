@@ -139,22 +139,24 @@ const CARS=[
   {make:'MCLAREN',name:'750S',bhp:740,engine:'4.0L TWIN-TURBO V8',layout:'MID-ENGINE · RWD',type:'TWIN-TURBO V8 · RWD',color:'#df7841',length:4.57,width:1.93,roof:.69,cabin:1.82,cabinZ:.04,wheelbase:2.67,topSpeed:332,style:'teardrop'},
   {make:'MCLAREN',name:'ARTURA',bhp:690,bhpLabel:'671–690',engine:'3.0L V6 HYBRID',layout:'MID-ENGINE · RWD',type:'V6 HYBRID · RWD',color:'#8a9dcb',length:4.54,width:1.91,roof:.71,cabin:1.83,cabinZ:.03,wheelbase:2.64,topSpeed:330,style:'teardrop'},
   {make:'MASERATI',name:'MC20',bhp:630,bhpLabel:'621–630',engine:'3.0L TWIN-TURBO V6',layout:'MID-ENGINE · RWD',type:'TWIN-TURBO V6 · RWD',color:'#d1d0c5',length:4.67,width:1.965,roof:.74,cabin:1.77,cabinZ:.08,wheelbase:2.7,topSpeed:325,style:'gt'},
-  {make:'PORSCHE',name:'911 TURBO S',bhp:641,engine:'3.7L TWIN-TURBO FLAT-6',layout:'REAR-ENGINE · AWD',type:'TWIN-TURBO FLAT-6 · AWD',color:'#e6e0d1',length:4.53,width:1.9,roof:.8,cabin:1.87,cabinZ:.15,wheelbase:2.45,topSpeed:330,style:'nineeleven',gears:8}
+  {make:'PORSCHE',name:'911 TURBO S',bhp:641,engine:'3.7L TWIN-TURBO FLAT-6',layout:'REAR-ENGINE · AWD',type:'TWIN-TURBO FLAT-6 · AWD',color:'#e6e0d1',length:4.53,width:1.9,roof:.8,cabin:1.87,cabinZ:.15,wheelbase:2.45,topSpeed:330,style:'nineeleven',gears:8},
+  {make:'LAMBORGHINI',name:'HURACÁN EVO',bhp:631,engine:'5.2L NATURALLY ASPIRATED V10',layout:'MID-ENGINE · AWD',type:'NATURALLY ASPIRATED V10 · AWD',color:'#d51f2a',length:4.52,width:1.93,roof:.68,cabin:1.7,cabinZ:.04,wheelbase:2.62,topSpeed:325,style:'wedge',accent:'#1e2324'},
+  {make:'BENTLEY',name:'CONTINENTAL GT',bhp:626,engine:'6.0L TWIN-TURBO W12',layout:'FRONT-ENGINE · AWD',type:'TWIN-TURBO W12 · AWD',color:'#087c75',length:4.85,width:1.97,roof:.82,cabin:2.08,cabinZ:.12,wheelbase:2.85,topSpeed:333,style:'luxury',accent:'#c6b783'}
 ];
 function makeCar(color, traffic = false, spec = {}) {
   const root=new THREE.Group();
   const width=spec.width||1.92,length=spec.length||4.32,roof=spec.roof||.7,cabinL=spec.cabin||1.72,cabinZ=spec.cabinZ||0,wheelbase=spec.wheelbase||2.64;
   const shellMat=new THREE.MeshStandardMaterial({color,metalness:traffic ? .46 : .64,roughness:traffic ? .34 : .25});
   const lower=new THREE.Mesh(new THREE.BoxGeometry(width,.61,length),shellMat); lower.position.y=.66; lower.castShadow=true; root.add(lower);
-  const hoodL=spec.style==='gt'||spec.style==='nineeleven'?length*.39:length*.31;
+  const hoodL=spec.style==='gt'||spec.style==='nineeleven'?length*.39:spec.style==='luxury'?length*.43:length*.31;
   const hoodZ=-length*.5+hoodL*.5+.12;
   const hood=new THREE.Mesh(new THREE.BoxGeometry(width*.97,.2,hoodL),shellMat); hood.position.set(0,.99,hoodZ); hood.castShadow=true; root.add(hood);
   const deckL=length*.19,deckZ=length*.5-deckL*.5-.09;
   const deck=new THREE.Mesh(new THREE.BoxGeometry(width*.96,.2,deckL),shellMat); deck.position.set(0,.96,deckZ); root.add(deck);
-  const cabinWidth=width*(spec.style==='nineeleven' ? .82 : .77);
+  const cabinWidth=width*(spec.style==='nineeleven' ? .82 : spec.style==='luxury' ? .84 : .77);
   const shape=new THREE.Shape();
-  const roofFront=spec.style==='wedge' ? .78 : spec.style==='nineeleven' ? .93 : .88;
-  const roofBack=spec.style==='teardrop' ? .75 : spec.style==='nineeleven' ? .9 : .83;
+  const roofFront=spec.style==='wedge' ? .78 : spec.style==='nineeleven' ? .93 : spec.style==='luxury' ? .97 : .88;
+  const roofBack=spec.style==='teardrop' ? .75 : spec.style==='nineeleven' ? .9 : spec.style==='luxury' ? .95 : .83;
   shape.moveTo(-cabinWidth*.5,0); shape.lineTo(-cabinWidth*.42,roof*roofFront); shape.lineTo(cabinWidth*.34,roof*roofBack); shape.lineTo(cabinWidth*.5,0); shape.closePath();
   const cabinGeo=new THREE.ExtrudeGeometry(shape,{depth:cabinL,bevelEnabled:false,curveSegments:2});
   const cabin=new THREE.Mesh(cabinGeo,mats.glass); cabin.position.set(0,1.02,cabinZ-cabinL*.5); cabin.castShadow=true; root.add(cabin);
@@ -163,10 +165,21 @@ function makeCar(color, traffic = false, spec = {}) {
   const bumperMat=new THREE.MeshStandardMaterial({color:'#202729',metalness:.35,roughness:.42});
   for(const z of [-length*.5,length*.5]){const bumper=new THREE.Mesh(new THREE.BoxGeometry(width*1.04,.17,.15),bumperMat);bumper.position.set(0,.48,z);root.add(bumper);}
   const headMat=new THREE.MeshBasicMaterial({color:'#fff0c5'}),tailMat=new THREE.MeshBasicMaterial({color:'#e94f3b'});
-  for(const x of [-width*.34,width*.34]){
-    const head=new THREE.Mesh(new THREE.BoxGeometry(width*.24,.1,.055),headMat);head.position.set(x,.82,-length*.5-.025);root.add(head);
-    const tail=new THREE.Mesh(new THREE.BoxGeometry(width*.24,.12,.055),tailMat);tail.position.set(x,.82,length*.5+.025);root.add(tail);
+  if(spec.style==='luxury'){
+    const grilleMat=new THREE.MeshStandardMaterial({color:'#18201f',metalness:.45,roughness:.38});
+    const chromeMat=new THREE.MeshStandardMaterial({color:'#d3c6a4',metalness:.86,roughness:.2});
+    const grille=new THREE.Mesh(new THREE.BoxGeometry(width*.42,.48,.075),grilleMat);grille.position.set(0,.78,-length*.5-.045);root.add(grille);
+    for(const x of [-width*.23,width*.23]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,.54,.09),chromeMat);bar.position.set(x,.78,-length*.5-.07);root.add(bar);}
+    for(const y of [.53,1.03]){const bar=new THREE.Mesh(new THREE.BoxGeometry(width*.47,.045,.09),chromeMat);bar.position.set(0,y,-length*.5-.07);root.add(bar);}
+    for(const side of [-1,1])for(const lamp of [0,1]){
+      const radius=lamp===0 ? .17 : .115, x=side*width*(lamp===0 ? .37 : .28);
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.05,24),chromeMat);rim.rotation.x=Math.PI/2;rim.position.set(x,.88,-length*.5-.055);root.add(rim);
+      const light=new THREE.Mesh(new THREE.CylinderGeometry(radius*.72,radius*.72,.057,24),headMat);light.rotation.x=Math.PI/2;light.position.set(x,.88,-length*.5-.085);root.add(light);
+    }
+  }else{
+    for(const x of [-width*.34,width*.34]){const head=new THREE.Mesh(new THREE.BoxGeometry(width*.24,.1,.055),headMat);head.position.set(x,.82,-length*.5-.025);root.add(head);}
   }
+  for(const x of [-width*.34,width*.34]){const tail=new THREE.Mesh(new THREE.BoxGeometry(width*.24,.12,.055),tailMat);tail.position.set(x,.82,length*.5+.025);root.add(tail);}
   if(!traffic){
     const stripe=new THREE.Mesh(new THREE.BoxGeometry(width*.11,.025,length*.72),new THREE.MeshStandardMaterial({color:spec.accent||'#eee4d2',metalness:.25,roughness:.35}));stripe.position.set(0,.98,-.03);root.add(stripe);
     const splitter=new THREE.Mesh(new THREE.BoxGeometry(width*1.05,.08,.3),new THREE.MeshStandardMaterial({color:'#1b2020',metalness:.3,roughness:.35}));splitter.position.set(0,.48,-length*.48);root.add(splitter);
@@ -203,6 +216,7 @@ function selectCar(index){
   scene.remove(player);
   player=makeCar(car.color,false,car);scene.add(player);
   $('carIndex').textContent=String(index+1).padStart(2,'0');
+  $('carTotal').textContent=String(CARS.length).padStart(2,'0');
   $('carMake').textContent=car.make;$('carName').textContent=car.name;
   $('carDescriptor').textContent=car.type;$('carPower').textContent=car.bhpLabel||car.bhp.toLocaleString('en-US');
   $('carEngine').textContent=car.engine;$('carLayout').textContent=car.layout;
@@ -211,7 +225,8 @@ function selectCar(index){
 const choices=$('carChoices');
 CARS.forEach((car,index)=>{
   const button=document.createElement('button');button.type='button';button.className='car-choice';
-  button.innerHTML=`<b>${car.make==='LAMBORGHINI'?'LAMBO':car.make} ${car.name}</b><small>${car.bhpLabel||car.bhp.toLocaleString('en-US')} BHP&nbsp; · &nbsp;${car.type.split(' · ')[0]}</small>`;
+  const shortMake=car.make==='LAMBORGHINI'?'LAMBO':car.make;
+  button.innerHTML=`<b>${shortMake} ${car.name}</b><small>${car.bhpLabel||car.bhp.toLocaleString('en-US')} BHP&nbsp; · &nbsp;${car.type.split(' · ')[0]}</small>`;
   button.addEventListener('click',()=>selectCar(index));choices.append(button);
 });
 selectCar(0);

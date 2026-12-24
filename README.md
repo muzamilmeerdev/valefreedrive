@@ -1,6 +1,6 @@
 # ValeFreeDrive
 
-A cinematic 3D browser driving game with a winding coastal road, traffic, three camera views, and a garage of eight selectable supercars. Each car has its own body proportions, paint, engine details, power rating, and driving speed profile.
+A cinematic 3D browser driving game with a winding coastal road, traffic, three camera views, and a garage of ten selectable cars. Each car has its own body proportions, paint, engine details, power rating, and driving speed profile.
 
 ## Cars
 
@@ -12,6 +12,8 @@ A cinematic 3D browser driving game with a winding coastal road, traffic, three 
 - McLaren Artura — 671–690 bhp
 - Maserati MC20 — 621–630 bhp
 - Porsche 911 Turbo S — 641 bhp
+- Lamborghini Huracán EVO — 631 bhp
+- Bentley Continental GT — 626 bhp
 
 ## Run locally
 
