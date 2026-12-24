@@ -1,39 +1,51 @@
-# ValeFreeDrive
+# ValeFreeDrive — by Muzamil Ahmad Mir
 
-A cinematic 3D browser driving game with a winding coastal road, traffic, three camera views, and a garage of ten selectable cars. Each car has its own body proportions, paint, engine details, power rating, and driving speed profile.
+[Play ValeFreeDrive](https://valefreedrive-ruby.vercel.app/) · [About Muzamil Ahmad Mir](https://valefreedrive-ruby.vercel.app/about.html) · [GitHub source](https://github.com/muzamilmeerdev/valefreedrive)
 
-## Cars
+ValeFreeDrive is a free, browser-based 3D supercar driving game created by **Muzamil Ahmad Mir**. Pick a car, head onto a winding coastal highway, and drive at your own pace.
 
-- Lamborghini Revuelto — 1,001 bhp
-- Lamborghini Temerario — 907 bhp
-- Ferrari 296 GTB — 819 bhp
-- Ferrari 12Cilindri — 819 bhp
-- McLaren 750S — 740 bhp
-- McLaren Artura — 671–690 bhp
-- Maserati MC20 — 621–630 bhp
-- Porsche 911 Turbo S — 641 bhp
-- Lamborghini Huracán EVO — 631 bhp
-- Bentley Continental GT — 626 bhp
+## About Muzamil Ahmad Mir
+
+Muzamil Ahmad Mir is the creator and developer of ValeFreeDrive. This project explores interactive 3D graphics and game design in a web browser using JavaScript and Three.js.
+
+## Game features
+
+- Ten selectable cars, including Lamborghini, Ferrari, McLaren, Maserati, Porsche, and Bentley models
+- A 3D coastal highway with curves, roadside scenery, sunset lighting, and traffic
+- Three camera views
+- Keyboard, arrow-key, and mobile touch controls
+- Saved car choice and best driving distance in the browser
+- Responsive garage and driving interface
+
+## Technology
+
+- HTML and CSS for the pages and interface
+- JavaScript for game logic
+- Three.js for 3D rendering (loaded from jsDelivr)
 
 ## Run locally
 
-Three.js loads from jsDelivr, so an internet connection is needed. Serve this folder over HTTP:
+An internet connection is needed to load Three.js. From this folder, start a local web server:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in a browser.
+Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ## Controls
 
-- **W / ↑** accelerate
-- **S / ↓** brake
-- **A / ←** steer left
-- **D / →** steer right
-- **C** or the camera button: change among three camera views
-- **Esc**: pause or resume
-- Choose a car in the garage before starting; use **Change Car** from pause to return to the garage.
-- Touch controls are available on phones and tablets.
+| Action | Controls |
+| --- | --- |
+| Accelerate | `W` or `↑` |
+| Brake | `S` or `↓` |
+| Steer | `A` / `D` or `←` / `→` |
+| Change camera | `C` or the camera button |
+| Pause or resume | `Esc` |
+| Pick a car | Click a garage card or use `←` / `→` before starting |
 
-Your best distance is saved in this browser on this device.
+## Project links
+
+- Live game: https://valefreedrive-ruby.vercel.app/
+- Creator profile: https://valefreedrive-ruby.vercel.app/about.html
+- GitHub repository: https://github.com/muzamilmeerdev/valefreedrive
