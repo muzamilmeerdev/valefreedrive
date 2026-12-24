@@ -6,7 +6,7 @@ ValeFreeDrive is a free, browser-based 3D supercar driving game created by **Muz
 
 ## About Muzamil Ahmad Mir
 
-Muzamil Ahmad Mir is the creator and developer of ValeFreeDrive. This project explores interactive 3D graphics and game design in a web browser using JavaScript and Three.js.
+Muzamil Ahmad Mir creates and shares web, app, AI, and game projects on GitHub. The featured project here is ValeFreeDrive, a browser driving game built with JavaScript and Three.js.
 
 ## Game features
 
@@ -22,6 +22,34 @@ Muzamil Ahmad Mir is the creator and developer of ValeFreeDrive. This project ex
 - HTML and CSS for the pages and interface
 - JavaScript for game logic
 - Three.js for 3D rendering (loaded from jsDelivr)
+
+## Public GitHub projects
+
+These 23 repositories are part of Muzamil Ahmad Mir's public project portfolio:
+
+1. [bandipora.com](https://github.com/muzamilmeerdev/bandipora.com)
+2. [chat-bot](https://github.com/muzamilmeerdev/chat-bot)
+3. [muzamil-meer-dev](https://github.com/muzamilmeerdev/muzamil-meer-dev)
+4. [wellcome](https://github.com/muzamilmeerdev/wellcome)
+5. [My-Cricket-App](https://github.com/muzamilmeerdev/My-Cricket-App)
+6. [DailySpend](https://github.com/muzamilmeerdev/DailySpend)
+7. [e-commerce](https://github.com/muzamilmeerdev/e-commerce)
+8. [UPI-QR-Generator](https://github.com/muzamilmeerdev/UPI-QR-Generator)
+9. [AWAN-FOOD-CAFE](https://github.com/muzamilmeerdev/AWAN-FOOD-CAFE)
+10. [wikipedia](https://github.com/muzamilmeerdev/wikipedia)
+11. [geo-location](https://github.com/muzamilmeerdev/geo-location)
+12. [my-resume](https://github.com/muzamilmeerdev/my-resume)
+13. [ProfileHunt](https://github.com/muzamilmeerdev/ProfileHunt)
+14. [weather-app](https://github.com/muzamilmeerdev/weather-app)
+15. [my3dsnake](https://github.com/muzamilmeerdev/my3dsnake)
+16. [ModernLogin](https://github.com/muzamilmeerdev/ModernLogin)
+17. [3D-cafe-website](https://github.com/muzamilmeerdev/3D-cafe-website)
+18. [wellcom-mir-s-cafe](https://github.com/muzamilmeerdev/wellcom-mir-s-cafe)
+19. [AI_Exam_Proctoring](https://github.com/muzamilmeerdev/AI_Exam_Proctoring)
+20. [my-netflix-clone](https://github.com/muzamilmeerdev/my-netflix-clone)
+21. [AI_Face_Movement](https://github.com/muzamilmeerdev/AI_Face_Movement)
+22. [ValeFreeDrive](https://github.com/muzamilmeerdev/valefreedrive)
+23. [ChatGpt](https://github.com/muzamilmeerdev/ChatGpt)
 
 ## Run locally
 
