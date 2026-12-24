@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const canvas = document.querySelector('#world');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -132,7 +133,7 @@ for (let i=0; i<900; i++) {
 treeTrunks.count=treeIndex; treeLayers.forEach(t=>t.count=treeIndex); rockGroup.add(treeTrunks,...treeLayers);
 
 const CARS=[
-  {make:'LAMBORGHINI',name:'REVUELTO',bhp:1001,engine:'6.5L V12 + 3 MOTORS',layout:'MID-ENGINE · AWD',type:'V12 HYBRID · AWD',color:'#d7ba38',length:4.95,width:2.03,roof:.67,cabin:1.65,cabinZ:.08,wheelbase:2.78,topSpeed:350,style:'wedge'},
+  {make:'LAMBORGHINI',name:'REVUELTO',bhp:1001,engine:'6.5L V12 + 3 MOTORS',layout:'MID-ENGINE · AWD',type:'V12 HYBRID · AWD',color:'#d7ba38',length:4.95,width:2.03,roof:.67,cabin:1.65,cabinZ:.08,wheelbase:2.78,topSpeed:350,style:'wedge',modelPath:'models/free_lamborghini_revuelto.glb'},
   {make:'LAMBORGHINI',name:'TEMERARIO',bhp:907,engine:'4.0L V8 HYBRID',layout:'MID-ENGINE · AWD',type:'V8 HYBRID · AWD',color:'#63a88d',length:4.71,width:1.996,roof:.7,cabin:1.7,cabinZ:.02,wheelbase:2.66,topSpeed:343,style:'wedge'},
   {make:'FERRARI',name:'296 GTB',bhp:819,engine:'3.0L V6 HYBRID',layout:'MID-ENGINE · RWD',type:'V6 HYBRID · RWD',color:'#bf3228',length:4.57,width:1.96,roof:.73,cabin:1.8,cabinZ:.04,wheelbase:2.6,topSpeed:330,style:'round'},
   {make:'FERRARI',name:'12CILINDRI',bhp:819,engine:'6.5L NATURALLY ASPIRATED V12',layout:'FRONT-ENGINE · RWD',type:'NATURALLY ASPIRATED V12',color:'#b9b8ae',length:4.73,width:2.17,roof:.72,cabin:1.68,cabinZ:.3,wheelbase:2.7,topSpeed:340,style:'gt'},
@@ -193,6 +194,24 @@ function makeCar(color, traffic = false, spec = {}) {
   }
   root.userData.wheels=wheels;return root;
 }
+const modelCache=new Map();
+function fitLoadedCar(source,spec){
+  const asset=source.clone(true);
+  let bounds=new THREE.Box3().setFromObject(asset);
+  const size=bounds.getSize(new THREE.Vector3());
+  if(size.x>size.z){asset.rotation.y=Math.PI/2;bounds=new THREE.Box3().setFromObject(asset);}
+  const center=bounds.getCenter(new THREE.Vector3()), minY=bounds.min.y;
+  const dims=bounds.getSize(new THREE.Vector3());
+  const scale=(spec.length||4.95)/Math.max(dims.x,dims.z);
+  asset.scale.setScalar(scale);
+  asset.position.set(-center.x*scale,-minY*scale,-center.z*scale);
+  const wrapper=new THREE.Group();wrapper.add(asset);return wrapper;
+}
+const modelLoader=new GLTFLoader();
+modelLoader.load(CARS[0].modelPath,gltf=>{
+  modelCache.set(0,fitLoadedCar(gltf.scene,CARS[0]));
+  if(selectedCar===0){scene.remove(player);player=modelCache.get(0).clone(true);scene.add(player);}
+},undefined,error=>console.error('Revuelto model could not be loaded:',error));
 let selectedCar=Math.min(CARS.length-1,Math.max(0,Number(localStorage.getItem('valefreedrive-car')||0)));
 let player=makeCar(CARS[selectedCar].color,false,CARS[selectedCar]);scene.add(player);
 const traffic = [];
@@ -214,7 +233,7 @@ function selectCar(index){
   selectedCar=index;
   const car=CARS[index];
   scene.remove(player);
-  player=makeCar(car.color,false,car);scene.add(player);
+  player=car.modelPath&&modelCache.has(index)?modelCache.get(index).clone(true):makeCar(car.color,false,car);scene.add(player);
   $('carIndex').textContent=String(index+1).padStart(2,'0');
   $('carTotal').textContent=String(CARS.length).padStart(2,'0');
   $('carMake').textContent=car.make;$('carName').textContent=car.name;
@@ -298,7 +317,7 @@ function update(dt) {
   const heading=Math.asin(THREE.MathUtils.clamp(roadSlope,-.4,.4))+THREE.MathUtils.clamp(steerVelocity*.028,-.32,.32);
   player.position.set(roadCenter+lateral, .02+(offroad?.07:0)+Math.sin(clock.elapsedTime*18)*Math.min(v/230,.7)*.018, z);
   player.rotation.set(0,heading,THREE.MathUtils.clamp(-steerVelocity*.012,-.12,.12));
-  for(const wheel of player.userData.wheels)wheel.rotation.x-=v*dt*1.85;
+  for(const wheel of player.userData.wheels||[])wheel.rotation.x-=v*dt*1.85;
   for(const item of traffic) {
     const tz=-item.base-distance*.67;
     const laneWave=Math.sin(clock.elapsedTime*.26+item.phase)*.28;

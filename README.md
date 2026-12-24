@@ -13,6 +13,7 @@ Muzamil Ahmad Mir creates and shares web, app, AI, and game projects on GitHub. 
 - Ten selectable cars, including Lamborghini, Ferrari, McLaren, Maserati, Porsche, and Bentley models
 - A 3D coastal highway with curves, roadside scenery, sunset lighting, and traffic
 - Three camera views
+- The Revuelto garage choice loads the supplied Lamborghini Revuelto GLB model
 - Keyboard, arrow-key, and mobile touch controls
 - Saved car choice and best driving distance in the browser
 - Responsive garage and driving interface
@@ -22,6 +23,11 @@ Muzamil Ahmad Mir creates and shares web, app, AI, and game projects on GitHub. 
 - HTML and CSS for the pages and interface
 - JavaScript for game logic
 - Three.js for 3D rendering (loaded from jsDelivr)
+- GLTFLoader for the Revuelto model
+
+## Revuelto model file
+
+The Revuelto preview uses `models/free_lamborghini_revuelto.glb`. Its Sketchfab page text supplied with this project says the model may be used in personal and commercial projects, attribution is appreciated, and the model may not be sold by itself. The pasted license also restricts making the asset available as a standalone file. Because a public browser game serves its 3D assets to visitors, confirm the model's license permits that delivery before publishing this asset to GitHub or Vercel.
 
 ## Public GitHub projects
 
