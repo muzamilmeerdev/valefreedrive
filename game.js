@@ -193,7 +193,7 @@ function makeCar(color, traffic = false, spec = {}) {
   }
   root.userData.wheels=wheels;return root;
 }
-let selectedCar=0;
+let selectedCar=Math.min(CARS.length-1,Math.max(0,Number(localStorage.getItem('valefreedrive-car')||0)));
 let player=makeCar(CARS[selectedCar].color,false,CARS[selectedCar]);scene.add(player);
 const traffic = [];
 for(let i=0;i<13;i++) {
@@ -220,16 +220,21 @@ function selectCar(index){
   $('carMake').textContent=car.make;$('carName').textContent=car.name;
   $('carDescriptor').textContent=car.type;$('carPower').textContent=car.bhpLabel||car.bhp.toLocaleString('en-US');
   $('carEngine').textContent=car.engine;$('carLayout').textContent=car.layout;
+  $('driveCarName').textContent=car.name;
+  $('powerMeter').style.width=`${car.bhp/1001*100}%`;
+  localStorage.setItem('valefreedrive-car',String(index));
   document.querySelectorAll('.car-choice').forEach((button,i)=>button.classList.toggle('selected',i===index));
+  document.querySelectorAll('.car-choice')[index]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
 }
 const choices=$('carChoices');
 CARS.forEach((car,index)=>{
   const button=document.createElement('button');button.type='button';button.className='car-choice';
   const shortMake=car.make==='LAMBORGHINI'?'LAMBO':car.make;
-  button.innerHTML=`<b>${shortMake} ${car.name}</b><small>${car.bhpLabel||car.bhp.toLocaleString('en-US')} BHP&nbsp; · &nbsp;${car.type.split(' · ')[0]}</small>`;
+  button.style.setProperty('--car-color',car.color);
+  button.innerHTML=`<span class="car-swatch"></span><b>${shortMake} ${car.name}</b><small>${car.bhpLabel||car.bhp.toLocaleString('en-US')} BHP&nbsp; · &nbsp;${car.type.split(' · ')[0]}</small>`;
   button.addEventListener('click',()=>selectCar(index));choices.append(button);
 });
-selectCar(0);
+selectCar(selectedCar);
 
 function showMessage(text) {
   const box=$('centerMsg'); box.textContent=text; box.classList.add('show');
@@ -246,6 +251,7 @@ $('startBtn').addEventListener('click',startDrive);
 $('resumeBtn').addEventListener('click',()=>setPause(false));
 $('restartBtn').addEventListener('click',startDrive);
 $('garageBtn').addEventListener('click',()=>{running=false;paused=false;pause.classList.remove('show');menu.classList.remove('hidden');hud.classList.remove('active');route.classList.remove('active');});
+$('randomCarBtn').addEventListener('click',()=>{let index=Math.floor(Math.random()*CARS.length);if(CARS.length>1&&index===selectedCar)index=(index+1)%CARS.length;selectCar(index);});
 function nextCamera(){cameraMode=(cameraMode+1)%3;$('cameraBtn').style.color=cameraMode?'#c9f36b':'';}
 $('cameraBtn').addEventListener('click',nextCamera);
 addEventListener('keydown',e=>{
@@ -255,6 +261,7 @@ addEventListener('keydown',e=>{
   if((k==='enter'||k===' ')&&!running)startDrive();
   if(k==='escape'&&running)setPause(!paused);
   if(k==='c')nextCamera();
+  if(!running&&menu&&!menu.classList.contains('hidden')&&(k==='arrowleft'||k==='arrowright'))selectCar((selectedCar+(k==='arrowright'?1:CARS.length-1))%CARS.length);
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-control]').forEach(button=>{
