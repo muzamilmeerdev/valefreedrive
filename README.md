@@ -13,6 +13,7 @@ Muzamil Ahmad Mir creates and shares web, app, AI, and game projects on GitHub. 
 - Ten selectable cars, including Lamborghini, Ferrari, McLaren, Maserati, Porsche, and Bentley models
 - A 3D coastal highway with curves, roadside scenery, sunset lighting, and traffic
 - Three camera views
+- Walk up to the selected car, enter or exit it, and start its engine
 - The Revuelto garage choice loads the supplied Lamborghini Revuelto GLB model
 - Keyboard, arrow-key, and mobile touch controls
 - Saved car choice and best driving distance in the browser
@@ -23,6 +24,7 @@ Muzamil Ahmad Mir creates and shares web, app, AI, and game projects on GitHub. 
 - HTML and CSS for the pages and interface
 - JavaScript for game logic
 - Three.js for 3D rendering (loaded from jsDelivr)
+- Three.js uses the WebGL 2 renderer in this browser build
 - GLTFLoader for the Revuelto model
 
 ## Revuelto model file
@@ -77,6 +79,9 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 | Change camera | `C` or the camera button |
 | Pause or resume | `Esc` |
 | Pick a car | Click a garage card or use `←` / `→` before starting |
+| Walk | `W` / `A` / `S` / `D` or arrow keys, after starting |
+| Enter or exit car | `F` (stop before exiting) |
+| Start or stop engine | `E` |
 
 ## Project links
 

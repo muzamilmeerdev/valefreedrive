@@ -194,6 +194,16 @@ function makeCar(color, traffic = false, spec = {}) {
   }
   root.userData.wheels=wheels;return root;
 }
+function makeWalker(){
+  const person=new THREE.Group();
+  const jacket=new THREE.MeshStandardMaterial({color:'#c9f36b',roughness:.8});
+  const dark=new THREE.MeshStandardMaterial({color:'#182225',roughness:.9});
+  const skin=new THREE.MeshStandardMaterial({color:'#bd8e70',roughness:.9});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.62,4,8),jacket);torso.position.y=1.05;torso.castShadow=true;person.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);head.position.y=1.61;head.castShadow=true;person.add(head);
+  for(const x of [-.13,.13]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.66,8),dark);leg.position.set(x,.39,0);leg.castShadow=true;person.add(leg);}
+  return person;
+}
 const modelCache=new Map();
 function fitLoadedCar(source,spec){
   const asset=source.clone(true);
@@ -210,10 +220,11 @@ function fitLoadedCar(source,spec){
 const modelLoader=new GLTFLoader();
 modelLoader.load(CARS[0].modelPath,gltf=>{
   modelCache.set(0,fitLoadedCar(gltf.scene,CARS[0]));
-  if(selectedCar===0){scene.remove(player);player=modelCache.get(0).clone(true);scene.add(player);}
+  if(selectedCar===0){const pos=player.position.clone(),rot=player.rotation.clone();scene.remove(player);player=modelCache.get(0).clone(true);player.position.copy(pos);player.rotation.copy(rot);scene.add(player);}
 },undefined,error=>console.error('Revuelto model could not be loaded:',error));
 let selectedCar=Math.min(CARS.length-1,Math.max(0,Number(localStorage.getItem('valefreedrive-car')||0)));
 let player=makeCar(CARS[selectedCar].color,false,CARS[selectedCar]);scene.add(player);
+const walker=makeWalker();walker.visible=false;scene.add(walker);
 const traffic = [];
 for(let i=0;i<13;i++) {
   const colors=['#667e83','#d2b46f','#68735d','#817786','#b9b7a8','#4e6a75'];
@@ -223,6 +234,7 @@ for(let i=0;i<13;i++) {
 }
 
 let running=false, paused=false, cameraMode=0, speed=0, distance=0, lateral=0, steerVelocity=0;
+let inCar=true,engineOn=true,walkHeading=0;
 let best=Number(localStorage.getItem('valefreedrive-best')||0);
 let milestone=0, msgTimeout=0;
 const keys={};
@@ -260,10 +272,28 @@ function showMessage(text) {
   clearTimeout(msgTimeout); msgTimeout=setTimeout(()=>box.classList.remove('show'),2100);
 }
 function startDrive() {
-  running=true; paused=false; speed=0; distance=0; lateral=0; steerVelocity=0; milestone=0;
+  running=true; paused=false; speed=0; distance=0; lateral=0; steerVelocity=0; milestone=0;inCar=false;engineOn=false;
+  player.position.set(curveX(0),0,0);player.rotation.set(0,0,0);walker.position.set(curveX(0)+3.2,0,0);walker.visible=true;
   menu.classList.add('hidden'); pause.classList.remove('show'); hud.classList.add('active'); route.classList.add('active');
-  $('tip').innerHTML='WASD / ARROWS <span>DRIVE</span>';
-  showMessage('THE ROAD IS YOURS');
+  $('tip').innerHTML='WASD / ARROWS <span>WALK · F ENTER CAR</span>';
+  showMessage('WALK UP TO YOUR CAR');
+}
+function interactWithCar(){
+  if(!running||paused)return;
+  if(inCar){
+    if(speed>8){showMessage('STOP TO EXIT');return;}
+    inCar=false;engineOn=false;walker.position.copy(player.position).add(new THREE.Vector3(3.1,0,0));walker.visible=true;speed=0;
+    $('tip').innerHTML='WASD / ARROWS <span>WALK · F ENTER CAR</span>';showMessage('YOU ARE ON FOOT');return;
+  }
+  if(walker.position.distanceTo(player.position)>4.6){showMessage('WALK CLOSER TO YOUR CAR');return;}
+  inCar=true;engineOn=false;walker.visible=false;speed=0;
+  $('tip').innerHTML='E START ENGINE <span>F EXIT · WASD DRIVE</span>';showMessage('PRESS E TO START THE ENGINE');
+}
+function toggleEngine(){
+  if(!running||paused||!inCar)return;
+  engineOn=!engineOn;if(!engineOn)speed=0;
+  $('tip').innerHTML=engineOn?'WASD / ARROWS <span>DRIVE · F EXIT</span>':'E START ENGINE <span>F EXIT · WASD DRIVE</span>';
+  showMessage(engineOn?'ENGINE STARTED':'ENGINE OFF');
 }
 function setPause(value) { if(!running)return; paused=value; pause.classList.toggle('show',paused); }
 $('startBtn').addEventListener('click',startDrive);
@@ -280,6 +310,8 @@ addEventListener('keydown',e=>{
   if((k==='enter'||k===' ')&&!running)startDrive();
   if(k==='escape'&&running)setPause(!paused);
   if(k==='c')nextCamera();
+  if(!e.repeat&&k==='f')interactWithCar();
+  if(!e.repeat&&k==='e')toggleEngine();
   if(!running&&menu&&!menu.classList.contains('hidden')&&(k==='arrowleft'||k==='arrowright'))selectCar((selectedCar+(k==='arrowright'?1:CARS.length-1))%CARS.length);
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -290,6 +322,8 @@ document.querySelectorAll('[data-control]').forEach(button=>{
   button.addEventListener('pointerdown',down); button.addEventListener('pointerup',up);
   button.addEventListener('pointercancel',up); button.addEventListener('lostpointercapture',up);
 });
+document.querySelector('[data-action="interact"]')?.addEventListener('click',interactWithCar);
+document.querySelector('[data-action="engine"]')?.addEventListener('click',toggleEngine);
 
 const tmpVec=new THREE.Vector3();
 function update(dt) {
@@ -299,9 +333,16 @@ function update(dt) {
   const left=keys.a||keys.arrowleft||keys.left;
   const right=keys.d||keys.arrowright||keys.right;
   const selected=CARS[selectedCar],maxSpeed=selected.topSpeed;
-  if(gas)speed+=(42+selected.bhp*.018)*dt;
+  if(!inCar){
+    const moveX=(right?1:0)-(left?1:0),moveZ=(gas?1:0)-(brake?1:0),length=Math.hypot(moveX,moveZ)||1;
+    if(moveX||moveZ){walker.position.x+=moveX/length*5.2*dt;walker.position.z-=moveZ/length*5.2*dt;walkHeading=Math.atan2(-moveX,-moveZ);walker.rotation.y=walkHeading;}
+    $('speed').textContent='000';$('gear').textContent='OFF';$('speedBar').style.width='0%';
+    return;
+  }
+  const throttle=engineOn&&gas, braking=engineOn&&brake;
+  if(throttle)speed+=(42+selected.bhp*.018)*dt;
   else speed-=7.2*dt;
-  if(brake)speed-=105*dt;
+  if(braking)speed-=105*dt;
   speed=THREE.MathUtils.clamp(speed,0,maxSpeed);
   const v=speed/3.6;
   const steer=(right?1:0)-(left?1:0);
@@ -341,8 +382,9 @@ function render() {
   requestAnimationFrame(render);
   const dt=Math.min(clock.getDelta(),.045);
   update(dt);
-  const z=running?-distance:0, center=curveX(z), heading=Math.asin(THREE.MathUtils.clamp(slopeX(z),-.4,.4));
-  const follow=running?player.position:new THREE.Vector3(center,0,z);
+  const z=running?-distance:0, center=curveX(z);let heading=Math.asin(THREE.MathUtils.clamp(slopeX(z),-.4,.4));
+  const follow=running?(inCar?player.position:walker.position):new THREE.Vector3(center,0,z);
+  if(running&&!inCar)heading=walkHeading;
   let offset, lookOffset;
   if(cameraMode===1){offset=new THREE.Vector3(0,2.45,5.3);lookOffset=new THREE.Vector3(0,1.1,-18);}
   else if(cameraMode===2){offset=new THREE.Vector3(0,11,15);lookOffset=new THREE.Vector3(0,0,-24);}
