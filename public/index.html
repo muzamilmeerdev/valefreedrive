@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#071017">
+  <meta name="author" content="Muzamil Ahmad Mir">
+  <meta name="description" content="Play ValeFreeDrive, a free 3D supercar driving game for your browser, created by Muzamil Ahmad Mir. Choose from ten cars and cruise a cinematic coastal highway.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://valefreedrive-abc.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ValeFreeDrive">
+  <meta property="og:title" content="ValeFreeDrive — 3D Supercar Driving Game by Muzamil Ahmad Mir">
+  <meta property="og:description" content="Choose a supercar and take the long way along a cinematic coastal highway in this free browser driving game.">
+  <meta property="og:url" content="https://valefreedrive-abc.vercel.app/">
+  <meta name="twitter:card" content="summary">
+  <title>ValeFreeDrive: 3D Supercar Driving Game | Muzamil Ahmad Mir</title>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"VideoGame","name":"ValeFreeDrive","url":"https://valefreedrive-abc.vercel.app/","description":"A free browser-based 3D supercar driving game created by Muzamil Ahmad Mir. Drive a cinematic coastal highway with ten selectable cars, traffic, keyboard and touch controls, and three camera views.","genre":"Racing","gamePlatform":"Web browser","creator":{"@type":"Person","name":"Muzamil Ahmad Mir","url":"https://valefreedrive-abc.vercel.app/about.html"}}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="world" aria-label="ValeFreeDrive 3D driving game"></canvas>
+    <div class="vignette"></div><div class="grain"></div>
+    <header class="topbar"><a class="brand" href="#" aria-label="ValeFreeDrive home"><span class="brand-mark">V</span><span>VALE<span class="brand-light">FREE</span>DRIVE</span></a><div class="top-right"><span class="live-dot"></span><span>OPEN ROAD&nbsp; / &nbsp;PACIFIC COAST</span><button id="cameraBtn" class="icon-btn" title="Change camera view">◉</button></div></header>
+    <section class="hud" id="hud" aria-live="polite">
+      <div class="hud-top"><div><div class="eyebrow">CURRENT VELOCITY</div><div class="speed-line"><span id="speed">000</span><span class="unit">KM/H</span></div></div><div class="gear"><span>GEAR</span><b id="gear">1</b></div></div>
+      <div class="speed-track"><i id="speedBar"></i></div>
+      <div class="drive-car"><span>BEHIND THE WHEEL</span><b id="driveCarName">REVUELTO</b></div>
+      <div class="hud-bottom"><div><span class="eyebrow">DISTANCE</span><b id="distance">000.0</b><small> KM</small></div><div class="hud-sep"></div><div><span class="eyebrow">BEST RUN</span><b id="best">000.0</b><small> KM</small></div></div>
+      <div class="hud-tip" id="tip">WASD / ARROWS <span>DRIVE</span></div>
+    </section>
+    <div class="route-tag" id="route-tag"><span class="route-line"></span><div><b>COASTAL HIGHWAY</b><small>ROUTE 01 &nbsp;·&nbsp; GOLDEN HOUR</small></div></div>
+    <div class="center-msg" id="centerMsg"></div>
+    <div class="menu" id="menu"><div class="menu-copy"><span class="eyebrow menu-kicker">A LITTLE ROOM TO BREATHE</span><h1>FIND YOUR<br><em>OWN</em> LINE.</h1><p>Leave the noise behind. Take the long way home.</p><button id="startBtn" class="start-btn"><span>START YOUR DRIVE</span><b>↗</b></button><div class="menu-meta"><span>01 — PACIFIC COAST</span><span>FREE DRIVE · NO FINISH LINE</span><span>CREATED BY <a href="about.html">MUZAMIL AHMAD MIR ↗</a></span></div></div>
+      <aside class="garage-info"><span class="eyebrow">YOUR GARAGE / <span id="carIndex">01</span> OF <span id="carTotal">10</span></span><div class="car-make" id="carMake">LAMBORGHINI</div><h2 id="carName">REVUELTO</h2><p id="carDescriptor">V12 HYBRID · AWD</p><div class="car-specs"><div><b id="carPower">1,001</b><small> BHP</small><span>POWER</span></div><i></i><div><b id="carEngine">6.5L V12</b><span>POWERTRAIN</span></div><i></i><div><b id="carLayout">MID-ENGINE</b><span>LAYOUT</span></div></div><div class="power-meter"><span>POWER OUTPUT</span><i><b id="powerMeter"></b></i></div></aside>
+      <div class="car-picker"><div class="picker-head"><span>CHOOSE YOUR MACHINE <small>· CLICK A CAR TO PREVIEW</small></span><button id="randomCarBtn" class="random-car">✳ &nbsp; SURPRISE ME</button></div><div class="car-choices" id="carChoices"></div></div>
+      <div class="menu-foot"><span>VALEFREEDRIVE</span><span>PRESS ENTER TO BEGIN</span><a href="about.html">ABOUT THE CREATOR ↗</a></div></div>
+    <div class="pause" id="pause"><span class="eyebrow">TAKE YOUR TIME</span><h2>PAUSED</h2><button id="resumeBtn" class="start-btn"><span>BACK ON THE ROAD</span><b>↗</b></button><button id="garageBtn" class="text-btn">CHANGE CAR</button><button id="restartBtn" class="text-btn">START A NEW DRIVE</button></div>
+    <div class="mobile-controls" id="mobileControls"><button data-control="left" aria-label="Steer left">‹</button><button data-control="brake" aria-label="Brake">−</button><button data-control="gas" aria-label="Accelerate">+</button><button data-control="right" aria-label="Steer right">›</button></div>
+    <footer class="footer"><span>BUILT FOR THE DRIVE, NOT THE DESTINATION.</span><span><a href="about.html">MUZAMIL AHMAD MIR</a> &nbsp;·&nbsp; ESC <i>PAUSE</i></span></footer>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
