@@ -207,20 +207,23 @@ function makeWalker(){
 const modelCache=new Map();
 function fitLoadedCar(source,spec){
   const asset=source.clone(true);
+  asset.position.set(0,0,0);
   let bounds=new THREE.Box3().setFromObject(asset);
   const size=bounds.getSize(new THREE.Vector3());
   if(size.x>size.z){asset.rotation.y=Math.PI/2;bounds=new THREE.Box3().setFromObject(asset);}
-  const center=bounds.getCenter(new THREE.Vector3()), minY=bounds.min.y;
   const dims=bounds.getSize(new THREE.Vector3());
   const scale=(spec.length||4.95)/Math.max(dims.x,dims.z);
   asset.scale.setScalar(scale);
-  asset.position.set(-center.x*scale,-minY*scale,-center.z*scale);
+  asset.position.set(0,0,0);
+  bounds=new THREE.Box3().setFromObject(asset);
+  const center=bounds.getCenter(new THREE.Vector3());
+  asset.position.set(-center.x,-bounds.min.y,-center.z);
   const wrapper=new THREE.Group();wrapper.add(asset);return wrapper;
 }
 const modelLoader=new GLTFLoader();
 modelLoader.load(CARS[0].modelPath,gltf=>{
   modelCache.set(0,fitLoadedCar(gltf.scene,CARS[0]));
-  if(selectedCar===0){const pos=player.position.clone(),rot=player.rotation.clone();scene.remove(player);player=modelCache.get(0).clone(true);player.position.copy(pos);player.rotation.copy(rot);scene.add(player);}
+  if(selectedCar===0){const pos=player.position.clone(),rot=player.rotation.clone();scene.remove(player);player=modelCache.get(0).clone(true);player.position.copy(pos);player.rotation.copy(rot);if(!running)player.scale.setScalar(.68);scene.add(player);}
 },undefined,error=>console.error('Revuelto model could not be loaded:',error));
 let selectedCar=Math.min(CARS.length-1,Math.max(0,Number(localStorage.getItem('valefreedrive-car')||0)));
 let player=makeCar(CARS[selectedCar].color,false,CARS[selectedCar]);scene.add(player);
@@ -246,6 +249,7 @@ function selectCar(index){
   const car=CARS[index];
   scene.remove(player);
   player=car.modelPath&&modelCache.has(index)?modelCache.get(index).clone(true):makeCar(car.color,false,car);scene.add(player);
+  if(!running){const displayZ=-9;player.position.set(curveX(displayZ)+4.3,0,displayZ);player.rotation.set(0,Math.PI+.22,0);player.scale.setScalar(.68);}
   $('carIndex').textContent=String(index+1).padStart(2,'0');
   $('carTotal').textContent=String(CARS.length).padStart(2,'0');
   $('carMake').textContent=car.make;$('carName').textContent=car.name;
@@ -273,7 +277,7 @@ function showMessage(text) {
 }
 function startDrive() {
   running=true; paused=false; speed=0; distance=0; lateral=0; steerVelocity=0; milestone=0;inCar=false;engineOn=false;
-  player.position.set(curveX(0),0,0);player.rotation.set(0,0,0);walker.position.set(curveX(0)+3.2,0,0);walker.visible=true;
+  player.position.set(curveX(0),0,0);player.rotation.set(0,0,0);player.scale.setScalar(1);walker.position.set(curveX(0)+1.6,0,0);walker.visible=true;
   menu.classList.add('hidden'); pause.classList.remove('show'); hud.classList.add('active'); route.classList.add('active');
   $('tip').innerHTML='WASD / ARROWS <span>WALK · F ENTER CAR</span>';
   showMessage('WALK UP TO YOUR CAR');
@@ -282,7 +286,7 @@ function interactWithCar(){
   if(!running||paused)return;
   if(inCar){
     if(speed>8){showMessage('STOP TO EXIT');return;}
-    inCar=false;engineOn=false;walker.position.copy(player.position).add(new THREE.Vector3(3.1,0,0));walker.visible=true;speed=0;
+    inCar=false;engineOn=false;walker.position.copy(player.position).add(new THREE.Vector3(1.6,0,0));walker.visible=true;speed=0;
     $('tip').innerHTML='WASD / ARROWS <span>WALK · F ENTER CAR</span>';showMessage('YOU ARE ON FOOT');return;
   }
   if(walker.position.distanceTo(player.position)>4.6){showMessage('WALK CLOSER TO YOUR CAR');return;}
@@ -299,7 +303,7 @@ function setPause(value) { if(!running)return; paused=value; pause.classList.tog
 $('startBtn').addEventListener('click',startDrive);
 $('resumeBtn').addEventListener('click',()=>setPause(false));
 $('restartBtn').addEventListener('click',startDrive);
-$('garageBtn').addEventListener('click',()=>{running=false;paused=false;pause.classList.remove('show');menu.classList.remove('hidden');hud.classList.remove('active');route.classList.remove('active');});
+$('garageBtn').addEventListener('click',()=>{running=false;paused=false;pause.classList.remove('show');menu.classList.remove('hidden');hud.classList.remove('active');route.classList.remove('active');selectCar(selectedCar);});
 $('randomCarBtn').addEventListener('click',()=>{let index=Math.floor(Math.random()*CARS.length);if(CARS.length>1&&index===selectedCar)index=(index+1)%CARS.length;selectCar(index);});
 function nextCamera(){cameraMode=(cameraMode+1)%3;$('cameraBtn').style.color=cameraMode?'#c9f36b':'';}
 $('cameraBtn').addEventListener('click',nextCamera);
@@ -383,10 +387,11 @@ function render() {
   const dt=Math.min(clock.getDelta(),.045);
   update(dt);
   const z=running?-distance:0, center=curveX(z);let heading=Math.asin(THREE.MathUtils.clamp(slopeX(z),-.4,.4));
-  const follow=running?(inCar?player.position:walker.position):new THREE.Vector3(center,0,z);
+  const follow=running?(inCar?player.position:walker.position):player.position;
   if(running&&!inCar)heading=walkHeading;
   let offset, lookOffset;
-  if(cameraMode===1){offset=new THREE.Vector3(0,2.45,5.3);lookOffset=new THREE.Vector3(0,1.1,-18);}
+  if(!running){heading=0;offset=new THREE.Vector3(2.5,5.5,14.2);lookOffset=new THREE.Vector3(2.5,2.4,-3.5);}
+  else if(cameraMode===1){offset=new THREE.Vector3(0,2.45,5.3);lookOffset=new THREE.Vector3(0,1.1,-18);}
   else if(cameraMode===2){offset=new THREE.Vector3(0,11,15);lookOffset=new THREE.Vector3(0,0,-24);}
   else {offset=new THREE.Vector3(0,5.25,10.7);lookOffset=new THREE.Vector3(0,1.05,-24);}
   offset.applyAxisAngle(new THREE.Vector3(0,1,0),heading);
